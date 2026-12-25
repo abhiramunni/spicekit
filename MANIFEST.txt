@@ -1,0 +1,24 @@
+SpiceKit — file manifest
+.nojekyll
+404.html
+ACCESSIBILITY.md
+BLENDS.md
+BUILDER.md
+CHANGELOG.md
+CONTRIBUTING.md
+FAQ.md
+FRESHNESS.md
+GUIDES.md
+LICENSE
+MANIFEST.txt
+PRIVACY.md
+README.md
+ROADMAP.md
+TROUBLESHOOTING.md
+favicon.svg
+index.html
+qa-test.js
+robots.txt
+sitemap.xml
+spicekit-flatlay.webp
+spicekit-hero.webp
