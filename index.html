@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpiceKit — Blend Your Own Masalas, By Weight</title>
+<meta name="description" content="Eight Indian spice blends scaled to any batch size, a custom blend builder, a freshness shelf and plain-words guides. Free, no signup.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a12;--muted:#7a5c48;--bronze:#b07d3c;--amber:#e8a33d;--terra:#c0532f;--chilli:#9c2b1b;--turmeric:#e0a100;--card:#fffaf0;--line:#e5d3b8;--good:#5d7a3a;--shadow:0 18px 45px rgba(80,45,15,.16)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}button{font:inherit;cursor:pointer}input,select{font:inherit}
+#intro{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 38%,#4a2413,#1d0f08 70%);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s;text-align:center;padding:20px}
+#intro.gone{opacity:0;pointer-events:none}.dabba-logo{width:110px;height:110px;border:3px solid var(--amber);border-radius:50%;position:relative;animation:spin 14s linear infinite}
+.dabba-logo i{position:absolute;width:26px;height:26px;border-radius:50%;left:50%;top:50%;margin:-13px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#intro h1{font-size:clamp(44px,9vw,84px);margin:0;letter-spacing:.02em;animation:rise .8s both .15s}
+#intro p{margin:0;color:#e8cfa8;animation:rise .8s both .35s}.bar{width:min(320px,70vw);height:5px;background:#ffffff2b;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .2s}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(250,243,231,.86);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:18px;padding:12px 20px}.logo{font-family:Fraunces,serif;font-weight:900;font-size:26px}
+.logo b{color:var(--terra)}.nav nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}.nav a:hover{color:var(--terra)}
+.wrap{max-width:1180px;margin:auto;padding:0 20px 70px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding:44px 0 30px}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:800;color:var(--terra)}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.02;margin:10px 0}.hero h1 em{color:var(--terra);font-style:normal}
+.lede{color:var(--muted);font-size:18px;line-height:1.55;max-width:34em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.stat b{font-family:Fraunces,serif;font-size:28px;display:block}.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.hero-photo{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);min-height:430px}
+.hero-photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:kb 22s ease-in-out infinite alternate}
+.hero-photo .glass{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,250,240,.82);backdrop-filter:blur(12px);border:1px solid #ffffffaa;border-radius:18px;padding:14px 16px}
+section{margin-top:44px}.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(30px,4vw,44px);margin:4px 0}.helper{color:var(--muted);max-width:46em;line-height:1.5}
+.dabba-zone{display:grid;grid-template-columns:380px 1fr;gap:26px;align-items:start;margin-top:20px}
+.dabba{position:relative;width:min(360px,88vw);aspect-ratio:1;margin:auto;background:radial-gradient(circle,#e9c98d,#b07d3c 72%,#8a5a24);border-radius:50%;box-shadow:var(--shadow),inset 0 0 0 10px #00000014}
+.dabba .centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;border:2px solid var(--line)}
+.centre b{font-family:Fraunces,serif;font-size:20px;line-height:1.1}.centre span{font-size:11px;color:var(--muted);font-weight:700}
+.bowl{position:absolute;width:23%;aspect-ratio:1;border-radius:50%;border:3px solid #fff8;transform:translate(-50%,-50%);color:#fff;font-weight:800;font-size:11px;line-height:1.15;padding:6px;transition:transform .25s,box-shadow .25s;text-shadow:0 1px 4px #0008}
+.bowl:hover{transform:translate(-50%,-50%) scale(1.09)}.bowl.on{box-shadow:0 0 0 4px var(--ink),0 12px 24px #0005;transform:translate(-50%,-50%) scale(1.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:28px;margin:0 0 6px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-weight:700;font-size:13px}.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:14px 0 6px}
+input[type=range]{width:100%;accent-color:var(--terra)}input[type=text],input[type=date],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.big{font-family:Fraunces,serif;font-size:34px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pbar{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;min-width:70px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra))}
+.btn{background:var(--terra);color:#fff;border:0;border-radius:99px;padding:12px 20px;font-weight:800;box-shadow:0 10px 22px rgba(192,83,47,.3)}.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.small{padding:8px 14px;font-size:13px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.heat{display:flex;gap:5px;align-items:center}.heat i{width:26px;height:10px;border-radius:99px;background:var(--paper2)}.heat i.on{background:linear-gradient(90deg,var(--amber),var(--chilli))}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800}.pill.fresh{background:#e6efdb;color:var(--good)}.pill.soon{background:#fbe8c8;color:#8a5a00}.pill.old{background:#f6d7cd;color:var(--chilli)}
+.check{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--terra);margin-top:1px}
+.check small{display:block;color:var(--muted);margin-top:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:10px}summary{font-weight:800;cursor:pointer;font-family:Fraunces,serif;font-size:19px}details p{color:var(--muted);line-height:1.55}
+.quizopt{display:block;width:100%;text-align:left;margin-top:9px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:600}
+.quizopt.right{background:#e6efdb;border-color:var(--good)}.quizopt.wrong{background:#f6d7cd;border-color:var(--chilli)}
+.photo-band{border-radius:26px;overflow:hidden;position:relative;min-height:260px;margin-top:44px;box-shadow:var(--shadow)}
+.photo-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate}
+.photo-band div{position:relative;margin:26px;max-width:480px;background:rgba(255,250,240,.88);backdrop-filter:blur(10px);border-radius:20px;padding:22px}
+#coach{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:55;width:min(520px,92vw);background:var(--ink);color:var(--paper);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+#coach h3{margin:0 0 6px;font-size:22px}#coach p{color:#e8cfa8;line-height:1.5;margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:56;background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:99px;font-weight:700;transition:transform .35s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+footer{border-top:1px solid var(--line);padding:28px 20px;color:var(--muted);text-align:center;font-size:14px}
+@media(max-width:860px){.hero,.dabba-zone,.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav nav{display:none}.hero-photo{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head><body>
+<div id="intro" role="button" aria-label="Skip intro"><div class="dabba-logo" id="logoBowls"></div><h1>SpiceKit</h1><p>Blend your own masalas, by weight.</p><div class="bar"><i id="introBar"></i></div><small>Tap anywhere to skip</small></div>
+<header><div class="nav"><div class="logo">Spice<b>Kit</b></div><nav><a href="#blends">Blends</a><a href="#builder">Your blend</a><a href="#shelf">Freshness shelf</a><a href="#quiz">Quiz</a><a href="#guides">Guides</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="eyebrow">The masala dabba, measured</div><h1>Packet masala is fine. <em>Yours is better.</em></h1>
+<p class="lede">Pick a blend from the dabba, choose how much you want to make, and SpiceKit works out every ingredient in grams and spoons — plus what the batch costs and how many dishes it seasons.</p>
+<div class="stats">
+<div class="stat"><b id="statBlends">8</b><span>classic blends</span></div>
+<div class="stat"><b id="statBatch">100 g</b><span>current batch</span></div>
+<div class="stat"><b id="statShelf">0</b><span>spices on your shelf</span></div>
+<div class="stat"><b id="statSoon">0</b><span>use up soon</span></div></div></div>
+<div class="hero-photo"><img src="spicekit-hero.webp" alt="A brass masala dabba with bowls of colourful spices" onerror="this.style.display='none'">
+<div class="glass"><b class="serif" id="heroLine">Garam masala, 100 g — about ₹106 a batch.</b><br><small style="color:var(--muted)">Fresh-ground beats packet every time: the aroma compounds start fading the week a spice is ground.</small></div></div>
+</div>
+
+<section id="blends" class="reveal"><div class="sec-head"><div><div class="eyebrow">Step 1 · pick from the dabba</div><h2>Eight blends, scaled to your jar</h2></div>
+<p class="helper">Tap a bowl in the dabba (or a name below), slide the batch size, and weigh out exactly what the table says. Spoons are approximate — grams are the truth.</p></div>
+<div class="dabba-zone">
+<div><div class="dabba" id="dabba"><div class="centre"><span>YOU ARE MAKING</span><b id="centreName">Garam Masala</b><span id="centreBatch">100 g batch</span></div></div>
+<div class="chips" id="blendChips" style="justify-content:center"></div></div>
+<div class="card"><h3 id="blendName">Garam Masala</h3><p class="helper" id="blendUse" style="margin:0"></p>
+<div class="row"><div><label for="batch">Batch size: <span id="batchVal">100 g</span></label><input type="range" id="batch" min="25" max="500" step="25" value="100"></div>
+<div><label for="perDish">Teaspoons you use per dish</label><input type="number" id="perDish" min="0.5" max="10" step="0.5" value="2"></div></div>
+<div class="row" style="margin-top:8px"><div><div class="big" id="blendCost">₹0</div><small style="color:var(--muted);font-weight:700">approx. ingredient cost</small></div>
+<div><div class="big" id="blendDishes">0</div><small style="color:var(--muted);font-weight:700">dishes this batch seasons</small></div></div>
+<label>Heat &amp; warmth</label><div class="heat" id="heatMeter"></div><small id="heatWord" style="color:var(--muted);font-weight:700"></small>
+<table><thead><tr><th>Ingredient</th><th>Share</th><th>Weigh</th><th>Spoons</th></tr></thead><tbody id="blendRows"></tbody></table>
+<p class="helper" id="blendMethod"></p>
+<div class="btnrow"><button class="btn" id="copyBlend">Copy this recipe</button><button class="btn ghost" id="saveBlend">Save batch to my list</button></div>
+<div id="savedList" style="margin-top:14px"></div>
+</div></div></section>
+
+<section id="builder" class="reveal"><div class="sec-head"><div><div class="eyebrow">Step 2 · invent</div><h2>Build your own blend</h2></div>
+<p class="helper">Think in parts, like a cook: 4 parts coriander, 3 parts cumin, 1 part chilli. SpiceKit turns parts into percentages and grams for a 100 g jar.</p></div>
+<div class="grid2"><div class="card"><label for="customName">Name your blend</label><input type="text" id="customName" value="My House Masala" maxlength="40">
+<div class="row"><div><label for="spicePick">Add a spice</label><select id="spicePick"></select></div>
+<div><label for="spiceParts">Parts</label><input type="number" id="spiceParts" min="0.5" max="20" step="0.5" value="1"></div></div>
+<div class="btnrow"><button class="btn small" id="addSpice">Add to blend</button><button class="btn ghost small" id="clearCustom">Start over</button></div>
+<div id="customRows" style="margin-top:10px"></div></div>
+<div class="card"><h3>Your 100 g jar</h3><p class="helper" id="customSummary"></p><div id="customBars"></div>
+<div class="btnrow"><button class="btn" id="saveCustom">Save my blend</button></div><div id="customSaved" style="margin-top:12px"></div></div></div></section>
+
+<section id="shelf" class="reveal"><div class="sec-head"><div><div class="eyebrow">Step 3 · keep it fresh</div><h2>The freshness shelf</h2></div>
+<p class="helper">Ground spices sing for about 6 months, whole spices for about 2 years. Log when you ground or opened each jar and SpiceKit flags what to use up first.</p></div>
+<div class="grid2"><div class="card"><h3>On your shelf</h3><div id="shelfList"></div>
+<div class="btnrow"><button class="btn ghost small" id="removeSamples">Remove sample jars</button></div></div>
+<div class="card"><h3>Add a jar</h3>
+<label for="jarName">Spice or blend name</label><input type="text" id="jarName" placeholder="e.g. Sambar powder" maxlength="40">
+<div class="row"><div><label for="jarType">Ground or whole?</label><select id="jarType"><option value="ground">Ground (6 months)</option><option value="whole">Whole (24 months)</option></select></div>
+<div><label for="jarDate">Ground / opened on</label><input type="date" id="jarDate"></div></div>
+<div class="btnrow"><button class="btn" id="addJar">Add to shelf</button></div>
+<p class="helper">No date on the jar? Use the day you bought it — close enough to catch the fading ones.</p></div></div></section>
+
+<div class="photo-band reveal"><img src="spicekit-flatlay.webp" alt="Whole spices beside a mortar and pestle" onerror="this.style.display='none'">
+<div><div class="eyebrow">The golden rule</div><h2 class="serif" style="margin:6px 0">Toast whole, grind small, use soon.</h2>
+<p class="helper" style="margin:0">Two minutes in a dry pan wakes up whole spices. Grind only what you will use in a few months — a small fresh batch always beats a big tired one.</p></div></div>
+
+<section id="quiz" class="reveal"><div class="sec-head"><div><div class="eyebrow">Test your nose</div><h2>Spice sense quiz</h2></div>
+<p class="helper">Six quick questions. Best score is saved on this device. <b id="quizBest"></b></p></div>
+<div class="card" style="max-width:760px"><div class="eyebrow" id="quizStep">Question 1 of 6</div><h3 id="quizQ"></h3><div id="quizOpts"></div>
+<p class="helper" id="quizWhy"></p><div class="btnrow"><button class="btn small" id="quizNext" style="display:none">Next question</button><button class="btn ghost small" id="quizRestart" style="display:none">Play again</button></div></div></section>
+
+<section id="guides" class="reveal"><div class="sec-head"><div><div class="eyebrow">Plain words</div><h2>Guides &amp; storage checklist</h2></div></div>
+<div class="grid2"><div id="guideList"></div>
+<div class="card"><h3>Store it right</h3><div id="checkList"></div><p class="helper" id="checkNote"></p>
+<div class="btnrow"><button class="btn ghost small" id="copySummary">Copy my spice summary</button><button class="btn ghost small" id="eraseAll">Erase everything</button></div></div></div></section>
+</main>
+<footer>SpiceKit · free, no signup, your data stays in this browser · Blend ratios are classic starting points — adjust to your family's taste.</footer>
+<div id="coach" style="display:none"><div class="eyebrow" id="coachStep">1 of 3</div><h3 id="coachTitle"></h3><p id="coachText"></p>
+<div class="btnrow" style="margin:0"><button class="btn small" id="coachNext">Next</button><button class="btn ghost small" id="coachSkip">Skip tour</button></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var PRICE={"Coriander seed":45,"Cumin seed":70,"Black pepper":140,"Cinnamon":90,"Green cardamom":320,"Cloves":180,"Bay leaves":60,"Nutmeg":220,"Amchur (dry mango)":80,"Black salt":25,"Red chilli powder":60,"Dry ginger":70,"Ajwain":55,"Chana dal":40,"Fenugreek seed":40,"Turmeric":45,"Asafoetida (hing)":200,"Mace":300,"Paprika / Kashmiri chilli":85,"Garlic powder":75,"Mustard seed":35,"Fennel seed":50,"Nigella seed":65,"Star anise":160,"Curry leaves (dry)":70};
+var BLENDS=[
+{id:"garam",name:"Garam Masala",short:"Garam",color:"#9c2b1b",heat:2,use:"The warm finishing blend for curries, dal makhani and biryani. Add near the end of cooking so the aroma survives.",method:"Dry-toast the whole spices 2 minutes until fragrant, cool fully, then grind fine. Store airtight away from the stove.",ing:[["Coriander seed",30],["Cumin seed",25],["Black pepper",10],["Cinnamon",10],["Green cardamom",8],["Cloves",7],["Bay leaves",5],["Nutmeg",5]]},
+{id:"chaat",name:"Chaat Masala",short:"Chaat",color:"#c0532f",heat:3,use:"Tangy and funky — sprinkle on fruit chaat, raita, lemonade, pakora and boiled eggs.",method:"Toast cumin and ajwain, cool, grind with everything else. The black salt is the soul of it — do not skip.",ing:[["Amchur (dry mango)",35],["Cumin seed",25],["Black salt",15],["Coriander seed",10],["Red chilli powder",5],["Dry ginger",5],["Ajwain",5]]},
+{id:"sambar",name:"Sambar Powder",short:"Sambar",color:"#e0a100",heat:4,use:"The backbone of sambar and many Tamil/Kerala vegetable curries. Two to three teaspoons per pot.",method:"Toast dal and spices separately (dal takes longest), cool, grind slightly coarse. A pinch of hing goes in last.",ing:[["Coriander seed",35],["Chana dal",20],["Red chilli powder",15],["Cumin seed",10],["Black pepper",10],["Fenugreek seed",5],["Turmeric",5]]},
+{id:"rasam",name:"Rasam Powder",short:"Rasam",color:"#7a3b12",heat:5,use:"Peppery and bright for rasam — the soup that fixes rainy days and heavy lunches.",method:"Grind coarse, not fine; rasam powder should stay a little gritty. Pepper is the heat here, chilli is backup.",ing:[["Black pepper",30],["Cumin seed",25],["Coriander seed",20],["Red chilli powder",10],["Turmeric",5],["Fenugreek seed",5],["Asafoetida (hing)",5]]},
+{id:"biryani",name:"Biryani Masala",short:"Biryani",color:"#b07d3c",heat:2,use:"Layered into biryani rice and marinades. Fragrant rather than hot — mace and cardamom do the talking.",method:"Toast gently on low heat; cardamom and mace scorch fast. Grind medium-fine.",ing:[["Coriander seed",20],["Cumin seed",15],["Cinnamon",15],["Green cardamom",12],["Bay leaves",10],["Black pepper",10],["Cloves",8],["Nutmeg",5],["Mace",5]]},
+{id:"tandoori",name:"Tandoori Masala",short:"Tandoori",color:"#a83a1e",heat:4,use:"For tandoori chicken, paneer tikka and roasted vegetables. Mix with curd, lemon and mustard oil for the marinade.",method:"No toasting needed — just whisk the powders together and rest a day so the flavours marry.",ing:[["Paprika / Kashmiri chilli",30],["Coriander seed",25],["Cumin seed",20],["Turmeric",10],["Garlic powder",8],["Fenugreek seed",7]]},
+{id:"chai",name:"Chai Masala",short:"Chai",color:"#8a5a24",heat:1,use:"A quarter teaspoon per cup of masala chai. Ginger-forward, the way most homes like it.",method:"Crush cardamom and cloves coarse, mix with the rest. Keep a small jar near the kettle.",ing:[["Dry ginger",40],["Green cardamom",25],["Cinnamon",20],["Cloves",8],["Black pepper",7]]},
+{id:"panch",name:"Panch Phoran",short:"Panch",color:"#5d7a3a",heat:1,use:"Bengal's five-seed tempering for dal, vegetables and fish. Always whole, always crackled in hot oil or ghee.",method:"Never grind it. Mix the five seeds in equal parts and temper 20 seconds until the mustard pops.",ing:[["Mustard seed",20],["Cumin seed",20],["Fennel seed",20],["Fenugreek seed",20],["Nigella seed",20]]}];
+var GUIDES=[["When do I add which spice?","Whole spices go into hot oil first (tempering) so their flavour blooms. Ground blends go in mid-cooking with a splash of water so they do not scorch. Finishing blends like garam masala and chaat masala go in at the very end, off the fiercest heat."],
+["How do I know a spice is tired?","Rub a pinch between your fingers and smell. Fresh spice announces itself instantly; tired spice smells like dust and cardboard. Colour helps too — faded turmeric and dull chilli powder have lost their punch. Tired is not dangerous, just pointless: use double, or replace."],
+["Toasting without burning","Dry pan, medium-low heat, keep the spices moving. Two minutes is usually enough — you are waiting for the smell to bloom and the colour to deepen half a shade. Tip them onto a plate immediately; the hot pan keeps cooking. Cool completely before grinding or the steam makes paste."],
+["Missing an ingredient? Swap smart","No amchur? Lemon juice at the end gives the tang. No black salt? Chaat masala still works, just less funky. No mace? A little extra nutmeg. No Kashmiri chilli? Paprika plus a pinch of hot chilli. Swap within the same family — warm for warm, tangy for tangy, hot for hot."],
+["Grinder, mortar, or rolling pin?","A small coffee/spice grinder is fastest and finest. A mortar gives a coarser, more rustic texture that suits rasam and chai masala. Whatever you use, grind in short pulses so friction heat does not cook the aroma away, and wipe the grinder with a piece of bread to clean it."],
+["How much masala per dish?","Start with 1 teaspoon of a blend for a curry serving 3–4, taste, then add. Fresh homemade blends are stronger than packet ones, so your usual spoonful may overshoot the first time. You can always add; you cannot take back."]];
+var CHECKS=[["Airtight jars, not packets","Packets let air in every time you fold them. Small glass or steel jars with tight lids."],["Away from stove heat","The shelf above the gas is the worst spot in the kitchen. A cool, dark cupboard wins."],["Label with the month","Write the grinding month on tape. Future you will thank present you."],["Dry spoon, always","One wet spoon can cake and spoil a whole jar."],["Small batches","Grind 50–100 g at a time. Fresh and often beats big and stale."],["Whole spices as backup","Keep whole versions of your favourites; they wait patiently for 2 years."]];
+var QUIZ=[["Which spice gives turmeric its golden colour compound, curcumin — and what is the spice?","Turmeric itself",["Saffron","Turmeric itself","Mustard"],"Turmeric's colour and earthy flavour come from curcumin. Saffron is golden too, but a different (and far pricier) plant."],
+["Panch phoran is a blend of how many whole seeds?","Five",["Three","Five","Seven"],"Panch means five: mustard, cumin, fennel, fenugreek and nigella, in equal parts."],
+["When should garam masala usually be added?","Near the end of cooking",["First, in hot oil","Near the end of cooking","Only on raw salads"],"Its delicate aromatics fade with long cooking, so it finishes the dish."],
+["Ground spices stay at their best for roughly…","6 months",["6 weeks","6 months","3 years"],"Ground spice fades in about 6 months; whole spices keep roughly 2 years."],
+["What makes chaat masala taste funky and tangy?","Black salt and amchur",["Vinegar and sugar","Black salt and amchur","Tamarind and jaggery"],"Black salt brings the sulphurous funk, amchur (dry mango) the tang."],
+["Why toast whole spices before grinding?","It wakes up their aromatic oils",["It makes them heavier","It wakes up their aromatic oils","It removes all the heat"],"Gentle heat releases volatile oils, so the blend smells and tastes fuller."]];
+function seedShelf(){var now=Date.now(),d=864e5;return[{name:"Garam masala (sample)",type:"ground",date:new Date(now-150*d).toISOString().slice(0,10),sample:1},{name:"Turmeric (sample)",type:"ground",date:new Date(now-20*d).toISOString().slice(0,10),sample:1},{name:"Cumin seed, whole (sample)",type:"whole",date:new Date(now-400*d).toISOString().slice(0,10),sample:1}]}
+var KEY="spicekit_v1",state;
+try{state=JSON.parse(localStorage.getItem(KEY))||null}catch(e){state=null}
+if(!state||typeof state!=="object")state={saved:[],custom:[],shelf:seedShelf(),checks:{},quizBest:null,seen:false,samples:true,parts:[["Coriander seed",4],["Cumin seed",3],["Red chilli powder",1]]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var cur=BLENDS[0],toastT;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(txt,msg){function done(){toast(msg)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}else fallback();function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
+function blendMath(b,batch){var rows=b.ing.map(function(x){var g=batch*x[1]/100;return{name:x[0],share:x[1],g:g,tsp:g/2.2,cost:g/100*(PRICE[x[0]]||60)}});var cost=rows.reduce(function(s,r){return s+r.cost},0);var tsp=rows.reduce(function(s,r){return s+r.tsp},0);return{rows:rows,cost:cost,tsp:tsp}}
+function renderBlend(){var batch=+$("batch").value,per=Math.max(.5,+$("perDish").value||2),m=blendMath(cur,batch);
+$("batchVal").textContent=batch+" g";$("statBatch").textContent=batch+" g";$("centreName").textContent=cur.name;$("centreBatch").textContent=batch+" g batch";
+$("blendName").textContent=cur.name;$("blendUse").textContent=cur.use;$("blendMethod").textContent=cur.method;
+$("blendCost").textContent="₹"+Math.round(m.cost);$("blendDishes").textContent=Math.floor(m.tsp/per);
+$("heroLine").textContent=cur.name+", "+batch+" g — about ₹"+Math.round(m.cost)+" a batch.";
+$("heatMeter").innerHTML=[1,2,3,4,5].map(function(i){return'<i class="'+(i<=cur.heat?"on":"")+'"></i>'}).join("");
+$("heatWord").textContent=["","Gentle warmth","Warm, not hot","Medium heat","Properly hot","Fiery"][cur.heat];
+$("blendRows").innerHTML=m.rows.map(function(r){return"<tr><td><b>"+r.name+"</b></td><td>"+r.share+'%</td><td>'+r.g.toFixed(1)+' g</td><td>'+r.tsp.toFixed(1)+' tsp</td><td><div class="pbar"><i style="width:'+r.share+'%"></i></div></td></tr>'}).join("");
+document.querySelectorAll(".bowl").forEach(function(el){el.classList.toggle("on",el.dataset.id===cur.id)});
+document.querySelectorAll("#blendChips .chip").forEach(function(el){el.classList.toggle("on",el.dataset.id===cur.id)});
+renderSaved()}
+function renderSaved(){$("savedList").innerHTML=state.saved.length?'<label>Saved batches</label>'+state.saved.map(function(s,i){return'<div class="check"><span style="flex:1"><b>'+s+'</b></span><button class="btn ghost small" data-del-saved="'+i+'">Remove</button></div>'}).join(""):""}
+function buildDabba(){var d=$("dabba");BLENDS.forEach(function(b,i){var a=(i/BLENDS.length)*Math.PI*2-Math.PI/2;var btn=document.createElement("button");btn.className="bowl";btn.dataset.id=b.id;btn.textContent=b.short;btn.style.background="radial-gradient(circle at 35% 30%,"+b.color+"cc,"+b.color+")";btn.style.left=(50+36*Math.cos(a))+"%";btn.style.top=(50+36*Math.sin(a))+"%";btn.setAttribute("aria-label",b.name);btn.onclick=function(){cur=b;renderBlend()};d.appendChild(btn)});
+$("blendChips").innerHTML=BLENDS.map(function(b){return'<button class="chip" data-id="'+b.id+'">'+b.name+'</button>'}).join("");
+document.querySelectorAll("#blendChips .chip").forEach(function(c){c.onclick=function(){cur=BLENDS.filter(function(b){return b.id===c.dataset.id})[0];renderBlend()}})}
+function renderCustom(){var total=state.parts.reduce(function(s,p){return s+p[1]},0);
+$("customRows").innerHTML=state.parts.length?state.parts.map(function(p,i){return'<div class="check"><span style="flex:1"><b>'+p[0]+'</b><small>'+p[1]+' parts · '+Math.round(p[1]/total*100)+'%</small></span><button class="btn ghost small" data-del-part="'+i+'">Remove</button></div>'}).join(""):'<p class="helper">No spices yet — add your first one above.</p>';
+$("customSummary").textContent=state.parts.length?("Total "+total+" parts. For a 100 g jar of "+($("customName").value||"your blend")+", weigh:"):"Add spices to see your jar recipe.";
+$("customBars").innerHTML=state.parts.map(function(p){var pct=p[1]/total*100;return'<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><b>'+p[0]+'</b><span>'+pct.toFixed(0)+'% · '+pct.toFixed(1)+' g</span></div><div class="pbar" style="margin-top:5px"><i style="width:'+pct+'%"></i></div></div>'}).join("");
+$("customSaved").innerHTML=state.custom.length?'<label>Your saved blends</label>'+state.custom.map(function(c,i){return'<div class="check"><span style="flex:1"><b>'+c+'</b></span><button class="btn ghost small" data-del-custom="'+i+'">Remove</button></div>'}).join(""):""}
+function shelfInfo(j){var months=j.type==="whole"?24:6;var start=new Date(j.date+"T00:00:00");var end=new Date(start.getTime()+months*30.44*864e5);var days=Math.round((end-Date.now())/864e5);return{days:days,cls:days<0?"old":days<=45?"soon":"fresh",label:days<0?("Past its best by "+Math.abs(days)+" days"):days===0?"Use it today":days+" days of good flavour left"}}
+function renderShelf(){var list=state.shelf.slice().sort(function(a,b){return shelfInfo(a).days-shelfInfo(b).days});
+$("shelfList").innerHTML=list.length?list.map(function(j){var info=shelfInfo(j);var idx=state.shelf.indexOf(j);return'<div class="check"><span style="flex:1"><b>'+j.name+'</b><small>'+(j.type==="whole"?"Whole":"Ground")+' · since '+j.date+'</small></span><span class="pill '+info.cls+'">'+info.label+'</span><button class="btn ghost small" data-del-jar="'+idx+'">Remove</button></div>'}).join(""):'<p class="helper">Shelf is empty. Add your first jar on the right.</p>';
+$("statShelf").textContent=state.shelf.length;$("statSoon").textContent=state.shelf.filter(function(j){return shelfInfo(j).days<=45}).length}
+function renderChecks(){$("checkList").innerHTML=CHECKS.map(function(c,i){return'<label class="check"><input type="checkbox" data-check="'+i+'" '+(state.checks[i]?"checked":"")+'><span><b>'+c[0]+'</b><small>'+c[1]+'</small></span></label>'}).join("");
+var done=CHECKS.filter(function(c,i){return state.checks[i]}).length;$("checkNote").textContent=done+" of "+CHECKS.length+" storage habits in place."+(done===CHECKS.length?" Your spices are living their best life.":"")}
+var qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){if(qIdx>=QUIZ.length){$("quizStep").textContent="Finished";$("quizQ").textContent="You scored "+qScore+" of "+QUIZ.length+".";$("quizOpts").innerHTML="";$("quizWhy").textContent=qScore>=5?"A nose to trust in any spice market.":qScore>=3?"Solid instincts — the guides below sharpen the rest.":"Every cook starts somewhere. The guides below are your friends.";$("quizNext").style.display="none";$("quizRestart").style.display="";if(state.quizBest===null||qScore>state.quizBest){state.quizBest=qScore;save()}$("quizBest").textContent="Best: "+state.quizBest+" of "+QUIZ.length+".";return}
+var q=QUIZ[qIdx];qAnswered=false;$("quizStep").textContent="Question "+(qIdx+1)+" of "+QUIZ.length+" · score "+qScore;$("quizQ").textContent=q[0];$("quizWhy").textContent="";$("quizNext").style.display="none";$("quizRestart").style.display="none";
+$("quizOpts").innerHTML=q[2].map(function(o){return'<button class="quizopt" data-opt="'+o.replace(/"/g,"")+'">'+o+'</button>'}).join("");
+document.querySelectorAll(".quizopt").forEach(function(b){b.onclick=function(){if(qAnswered)return;qAnswered=true;var right=b.dataset.opt===q[1];if(right)qScore++;b.classList.add(right?"right":"wrong");document.querySelectorAll(".quizopt").forEach(function(x){if(x.dataset.opt===q[1])x.classList.add("right")});$("quizWhy").textContent=q[3];$("quizNext").style.display="";$("quizNext").textContent=qIdx===QUIZ.length-1?"See my score":"Next question"}})}
+document.addEventListener("click",function(e){var t=e.target;
+if(t.dataset.delSaved!==undefined){state.saved.splice(+t.dataset.delSaved,1);save();renderSaved()}
+if(t.dataset.delCustom!==undefined){state.custom.splice(+t.dataset.delCustom,1);save();renderCustom()}
+if(t.dataset.delPart!==undefined){state.parts.splice(+t.dataset.delPart,1);save();renderCustom()}
+if(t.dataset.delJar!==undefined){state.shelf.splice(+t.dataset.delJar,1);save();renderShelf()}});
+document.addEventListener("change",function(e){if(e.target.dataset&&e.target.dataset.check!==undefined){state.checks[e.target.dataset.check]=e.target.checked;save();renderChecks()}});
+$("batch").addEventListener("input",renderBlend);$("perDish").addEventListener("input",renderBlend);
+$("customName").addEventListener("input",renderCustom);
+$("copyBlend").onclick=function(){var batch=+$("batch").value,m=blendMath(cur,batch);var txt=cur.name+" — "+batch+" g batch (SpiceKit)\n"+m.rows.map(function(r){return"- "+r.name+": "+r.g.toFixed(1)+" g ("+r.tsp.toFixed(1)+" tsp)"}).join("\n")+"\n"+cur.method;copyText(txt,"Recipe copied — paste it anywhere.")};
+$("saveBlend").onclick=function(){var batch=+$("batch").value;state.saved.unshift(cur.name+" · "+batch+" g · about ₹"+Math.round(blendMath(cur,batch).cost));state.saved=state.saved.slice(0,8);save();renderSaved();toast("Batch saved to your list.")};
+$("addSpice").onclick=function(){var name=$("spicePick").value,parts=Math.max(.5,+$("spiceParts").value||1);var found=state.parts.filter(function(p){return p[0]===name})[0];if(found)found[1]=Math.round((found[1]+parts)*10)/10;else state.parts.push([name,parts]);save();renderCustom();toast(name+" added.")};
+$("clearCustom").onclick=function(){state.parts=[];save();renderCustom()};
+$("saveCustom").onclick=function(){if(!state.parts.length){toast("Add at least one spice first.");return}var total=state.parts.reduce(function(s,p){return s+p[1]},0);var desc=($("customName").value||"My blend")+" — "+state.parts.map(function(p){return p[0]+" "+Math.round(p[1]/total*100)+"%"}).join(", ");state.custom.unshift(desc);state.custom=state.custom.slice(0,8);save();renderCustom();toast("Your blend is saved.")};
+$("addJar").onclick=function(){var name=$("jarName").value.trim();if(!name){toast("Give the jar a name first.");return}var date=$("jarDate").value||new Date().toISOString().slice(0,10);state.shelf.push({name:name,type:$("jarType").value,date:date});save();renderShelf();$("jarName").value="";toast(name+" is on the shelf.")};
+$("removeSamples").onclick=function(){var before=state.shelf.length;state.shelf=state.shelf.filter(function(j){return !j.sample});state.samples=false;save();renderShelf();toast(before===state.shelf.length?"No sample jars left.":"Sample jars removed.")};
+$("quizNext").onclick=function(){qIdx++;renderQuiz()};
+$("quizRestart").onclick=function(){qIdx=0;qScore=0;renderQuiz()};
+$("copySummary").onclick=function(){var soon=state.shelf.filter(function(j){return shelfInfo(j).days<=45});var txt="My SpiceKit summary\nShelf: "+state.shelf.length+" jars"+(soon.length?"\nUse up soon: "+soon.map(function(j){return j.name+" ("+shelfInfo(j).label+")"}).join("; "):"\nNothing fading right now.")+(state.custom.length?"\nMy blends: "+state.custom.join(" | "):"");copyText(txt,"Summary copied.")};
+var eraseArmed=false;$("eraseAll").onclick=function(){if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase all";setTimeout(function(){eraseArmed=false;$("eraseAll").textContent="Erase everything"},3500);return}try{localStorage.removeItem(KEY)}catch(e){}state={saved:[],custom:[],shelf:[],checks:{},quizBest:null,seen:true,samples:false,parts:[]};save();renderBlend();renderCustom();renderShelf();renderChecks();qIdx=0;qScore=0;renderQuiz();this.textContent="Erase everything";eraseArmed=false;toast("All SpiceKit data erased from this browser.")};
+$("spicePick").innerHTML=Object.keys(PRICE).sort().map(function(s){return"<option>"+s+"</option>"}).join("");
+$("jarDate").value=new Date().toISOString().slice(0,10);
+$("guideList").innerHTML=GUIDES.map(function(g){return"<details><summary>"+g[0]+"</summary><p>"+g[1]+"</p></details>"}).join("");
+var logoCols=["#e0a100","#9c2b1b","#c0532f","#5d7a3a","#b07d3c","#7a3b12","#e8a33d"];
+$("logoBowls").innerHTML=logoCols.map(function(c,i){var a=i/logoCols.length*Math.PI*2;return'<i style="background:'+c+';transform:translate('+Math.cos(a)*36+'px,'+Math.sin(a)*36+'px)"></i>'}).join("");
+buildDabba();renderBlend();renderCustom();renderShelf();renderChecks();renderQuiz();
+if(state.quizBest!==null)$("quizBest").textContent="Best: "+state.quizBest+" of "+QUIZ.length+".";
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)en.target.classList.add("in")})},{threshold:.08});document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)})}else document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});
+var COACH=[["Pick from the dabba","Tap any bowl to choose a blend, then slide the batch size. Grams, spoons, cost and dishes update instantly."],["Invent your own","In the builder, think in parts — 4 parts coriander, 3 parts cumin — and SpiceKit turns it into a 100 g jar recipe."],["Never cook with dust","Log your jars on the freshness shelf. Ground spice fades in about 6 months; SpiceKit flags what to use first."]];
+var coachIdx=0;
+function showCoach(){if(state.seen)return;var c=COACH[coachIdx];$("coach").style.display="";$("coachStep").textContent=(coachIdx+1)+" of 3";$("coachTitle").textContent=c[0];$("coachText").textContent=c[1];$("coachNext").textContent=coachIdx===2?"Start blending":"Next"}
+function endCoach(){$("coach").style.display="none";state.seen=true;save()}
+$("coachNext").onclick=function(){coachIdx++;if(coachIdx>=3)endCoach();else showCoach()};
+$("coachSkip").onclick=endCoach;
+var introDone=false;function endIntro(){if(introDone)return;introDone=true;$("intro").classList.add("gone");setTimeout(showCoach,450)}
+$("intro").addEventListener("click",endIntro);
+var dur=state.seen?900:3200,start=Date.now();
+(function tick(){var p=Math.min(1,(Date.now()-start)/dur);$("introBar").style.width=(p*100)+"%";if(p<1&&!introDone)setTimeout(tick,60);else endIntro()})();
+</script></body></html>
